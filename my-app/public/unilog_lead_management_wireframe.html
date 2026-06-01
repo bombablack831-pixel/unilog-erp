@@ -1,0 +1,603 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.app{display:grid;grid-template-columns:200px 1fr;min-height:700px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary)}
+.sidebar{background:var(--color-background-secondary);border-right:0.5px solid var(--color-border-tertiary);padding:16px 0;display:flex;flex-direction:column;gap:2px}
+.sidebar-logo{padding:0 16px 16px;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:8px}
+.sidebar-logo span{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.sidebar-logo small{display:block;font-size:11px;color:var(--color-text-tertiary)}
+.nav-item{display:flex;align-items:center;gap:8px;padding:7px 16px;font-size:13px;color:var(--color-text-secondary);cursor:pointer;border-radius:0;transition:background 0.15s}
+.nav-item:hover{background:var(--color-background-primary);color:var(--color-text-primary)}
+.nav-item.active{background:var(--color-background-primary);color:var(--color-text-primary);font-weight:500;border-right:2px solid #534AB7}
+.nav-item i{font-size:16px}
+.nav-section{padding:8px 16px 4px;font-size:10px;color:var(--color-text-tertiary);letter-spacing:0.6px;margin-top:8px}
+.main{display:flex;flex-direction:column;overflow:hidden}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:0.5px solid var(--color-border-tertiary);gap:12px}
+.topbar-title{font-size:15px;font-weight:500;color:var(--color-text-primary)}
+.topbar-actions{display:flex;align-items:center;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:12px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);cursor:pointer;background:transparent;color:var(--color-text-primary);transition:background 0.15s}
+.btn:hover{background:var(--color-background-secondary)}
+.btn-primary{background:#534AB7;border-color:#534AB7;color:#fff}
+.btn-primary:hover{background:#3C3489;border-color:#3C3489}
+.btn i{font-size:14px}
+.content{flex:1;padding:16px 20px;overflow:auto}
+
+.pipeline-bar{display:flex;gap:0;margin-bottom:16px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);overflow:hidden}
+.stage-pill{flex:1;padding:8px 6px;text-align:center;cursor:pointer;transition:background 0.15s;border-right:0.5px solid var(--color-border-tertiary)}
+.stage-pill:last-child{border-right:none}
+.stage-pill:hover{background:var(--color-background-secondary)}
+.stage-pill.active{background:#EEEDFE}
+.stage-pill .s-name{font-size:11px;font-weight:500;color:var(--color-text-secondary)}
+.stage-pill .s-count{font-size:18px;font-weight:500;color:var(--color-text-primary)}
+.stage-pill.active .s-name{color:#534AB7}
+.stage-pill.active .s-count{color:#3C3489}
+
+.metrics-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px}
+.metric .m-label{font-size:11px;color:var(--color-text-tertiary);margin-bottom:4px}
+.metric .m-val{font-size:20px;font-weight:500;color:var(--color-text-primary)}
+.metric .m-sub{font-size:11px;color:var(--color-text-tertiary);margin-top:2px}
+
+.lead-table{width:100%;border-collapse:collapse;font-size:13px}
+.lead-table th{text-align:left;padding:8px 10px;font-size:11px;font-weight:500;color:var(--color-text-tertiary);border-bottom:0.5px solid var(--color-border-tertiary);white-space:nowrap}
+.lead-table td{padding:9px 10px;border-bottom:0.5px solid var(--color-border-tertiary);color:var(--color-text-primary);vertical-align:middle}
+.lead-table tr:hover td{background:var(--color-background-secondary);cursor:pointer}
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.badge-new{background:#E1F5EE;color:#0F6E56}
+.badge-contact{background:#E6F1FB;color:#185FA5}
+.badge-demo{background:#FAEEDA;color:#854F0B}
+.badge-nego{background:#EEEDFE;color:#534AB7}
+.badge-won{background:#EAF3DE;color:#3B6D11}
+.badge-lost{background:#FCEBEB;color:#A32D2D}
+.badge-cold{background:#F1EFE8;color:#5F5E5A}
+.avatar-sm{width:26px;height:26px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;background:#EEEDFE;color:#534AB7;flex-shrink:0}
+.source-tag{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--color-text-tertiary)}
+
+.screen{display:none}
+.screen.visible{display:block}
+
+.detail-grid{display:grid;grid-template-columns:1fr 300px;gap:16px}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:16px}
+.card-title{font-size:13px;font-weight:500;color:var(--color-text-primary);margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.field-row{display:flex;justify-content:space-between;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px}
+.field-row:last-child{border-bottom:none}
+.field-label{color:var(--color-text-tertiary)}
+.field-val{color:var(--color-text-primary);font-weight:500;text-align:right}
+
+.stage-track{display:flex;align-items:center;gap:0;margin-bottom:16px;overflow-x:auto;padding-bottom:4px}
+.stage-step{display:flex;flex-direction:column;align-items:center;position:relative;flex:1;min-width:70px}
+.stage-dot{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:500;border:1.5px solid var(--color-border-secondary);background:var(--color-background-secondary);color:var(--color-text-tertiary);z-index:1}
+.stage-dot.done{background:#EAF3DE;border-color:#3B6D11;color:#3B6D11}
+.stage-dot.current{background:#EEEDFE;border-color:#534AB7;color:#534AB7}
+.stage-line{position:absolute;top:14px;left:50%;width:100%;height:1.5px;background:var(--color-border-tertiary);z-index:0}
+.stage-line.done{background:#3B6D11;opacity:0.4}
+.stage-label{font-size:10px;color:var(--color-text-tertiary);margin-top:4px;text-align:center;white-space:nowrap}
+.stage-step.current .stage-label{color:#534AB7;font-weight:500}
+
+.task-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.task-item:last-child{border-bottom:none}
+.task-check{width:18px;height:18px;border-radius:4px;border:1.5px solid var(--color-border-secondary);flex-shrink:0;margin-top:1px;display:flex;align-items:center;justify-content:center}
+.task-check.done{background:#EAF3DE;border-color:#3B6D11;color:#3B6D11}
+.task-body{flex:1}
+.task-title{font-size:13px;color:var(--color-text-primary);font-weight:500}
+.task-meta{font-size:11px;color:var(--color-text-tertiary);margin-top:2px;display:flex;gap:8px;flex-wrap:wrap}
+.task-meta span{display:inline-flex;align-items:center;gap:3px}
+.task-status{display:inline-flex;align-items:center;padding:2px 7px;border-radius:10px;font-size:10px;font-weight:500}
+.ts-done{background:#EAF3DE;color:#3B6D11}
+.ts-pending{background:#FAEEDA;color:#854F0B}
+.ts-overdue{background:#FCEBEB;color:#A32D2D}
+
+.timeline-item{display:flex;gap:10px;padding:8px 0}
+.tl-dot{width:8px;height:8px;border-radius:50%;background:#AFA9EC;flex-shrink:0;margin-top:5px}
+.tl-content{flex:1;font-size:12px}
+.tl-action{color:var(--color-text-primary);font-weight:500}
+.tl-time{color:var(--color-text-tertiary);font-size:11px}
+
+.cost-row{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:12px}
+.cost-row:last-child{border-bottom:none}
+
+.incentive-bar{display:flex;align-items:center;gap:8px;padding:8px 0;font-size:12px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.incentive-bar:last-child{border-bottom:none}
+
+.tab-bar{display:flex;gap:0;border-bottom:0.5px solid var(--color-border-tertiary);margin-bottom:14px}
+.tab{padding:8px 14px;font-size:12px;color:var(--color-text-secondary);cursor:pointer;border-bottom:2px solid transparent;transition:all 0.15s}
+.tab:hover{color:var(--color-text-primary)}
+.tab.active{color:#534AB7;border-bottom-color:#534AB7;font-weight:500}
+
+.filter-bar{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.filter-bar input{padding:6px 10px;font-size:12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);width:180px}
+.filter-bar select{padding:6px 10px;font-size:12px;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+
+.add-lead-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-group{display:flex;flex-direction:column;gap:4px}
+.form-group label{font-size:12px;color:var(--color-text-secondary);font-weight:500}
+.form-group input,.form-group select,.form-group textarea{padding:8px 10px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary)}
+.form-group.full{grid-column:1/-1}
+.form-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+</style>
+
+<h2 class="sr-only">Unilog Derma — Lead Management interactive wireframe with list, detail, task, and add-lead screens</h2>
+
+<div class="app">
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <span>Unilog Derma</span>
+      <small>ERP + CRM</small>
+    </div>
+    <div class="nav-section">Leads</div>
+    <div class="nav-item active" onclick="showScreen('list')"><i class="ti ti-layout-kanban" aria-hidden="true"></i> Lead pipeline</div>
+    <div class="nav-item" onclick="showScreen('add')"><i class="ti ti-plus" aria-hidden="true"></i> Add lead</div>
+    <div class="nav-section">Field</div>
+    <div class="nav-item"><i class="ti ti-checklist" aria-hidden="true"></i> Tasks</div>
+    <div class="nav-item"><i class="ti ti-map-pin" aria-hidden="true"></i> GPS tracker</div>
+    <div class="nav-item"><i class="ti ti-clock" aria-hidden="true"></i> Attendance</div>
+    <div class="nav-item"><i class="ti ti-car" aria-hidden="true"></i> Travel claims</div>
+    <div class="nav-section">CRM</div>
+    <div class="nav-item"><i class="ti ti-users" aria-hidden="true"></i> Customers</div>
+    <div class="nav-item"><i class="ti ti-file-invoice" aria-hidden="true"></i> Quotations</div>
+    <div class="nav-item"><i class="ti ti-wallet" aria-hidden="true"></i> Payments</div>
+    <div class="nav-section">Admin</div>
+    <div class="nav-item"><i class="ti ti-chart-bar" aria-hidden="true"></i> Reports</div>
+    <div class="nav-item"><i class="ti ti-settings" aria-hidden="true"></i> Settings</div>
+  </div>
+
+  <div class="main">
+
+    <!-- SCREEN: LIST -->
+    <div id="screen-list" class="screen visible">
+      <div class="topbar">
+        <div class="topbar-title">Lead pipeline</div>
+        <div class="topbar-actions">
+          <button class="btn" onclick="sendPrompt('Show me the Kanban board view for leads in Unilog Derma')"><i class="ti ti-layout-columns"></i> Kanban view ↗</button>
+          <button class="btn" onclick="showScreen('add')"><i class="ti ti-download"></i> Export</button>
+          <button class="btn btn-primary" onclick="showScreen('add')"><i class="ti ti-plus"></i> Add lead</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="pipeline-bar">
+          <div class="stage-pill active" onclick="filterStage('all')"><div class="s-count">47</div><div class="s-name">All</div></div>
+          <div class="stage-pill" onclick="filterStage('new')"><div class="s-count">12</div><div class="s-name">New</div></div>
+          <div class="stage-pill" onclick="filterStage('contact')"><div class="s-count">9</div><div class="s-name">Contacted</div></div>
+          <div class="stage-pill" onclick="filterStage('demo')"><div class="s-count">7</div><div class="s-name">Demo</div></div>
+          <div class="stage-pill" onclick="filterStage('nego')"><div class="s-count">8</div><div class="s-name">Negotiation</div></div>
+          <div class="stage-pill" onclick="filterStage('won')"><div class="s-count">6</div><div class="s-name">Won</div></div>
+          <div class="stage-pill" onclick="filterStage('lost')"><div class="s-count">3</div><div class="s-name">Lost</div></div>
+          <div class="stage-pill" onclick="filterStage('cold')"><div class="s-count">2</div><div class="s-name">Not interested</div></div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric"><div class="m-label">Total pipeline value</div><div class="m-val">₹18.4L</div><div class="m-sub">47 active leads</div></div>
+          <div class="metric"><div class="m-label">Avg. time to close</div><div class="m-val">14 days</div><div class="m-sub">last 30 days</div></div>
+          <div class="metric"><div class="m-label">Conversion rate</div><div class="m-val">28%</div><div class="m-sub">leads → won</div></div>
+          <div class="metric"><div class="m-label">Total spend on leads</div><div class="m-val">₹2.1L</div><div class="m-sub">travel + time cost</div></div>
+        </div>
+
+        <div class="filter-bar">
+          <input type="text" placeholder="Search leads..." />
+          <select><option>All sources</option><option>Field visit</option><option>WhatsApp</option><option>Referral</option><option>Website</option><option>Cold call</option></select>
+          <select><option>All employees</option><option>Arjun Patel</option><option>Sneha Mehta</option><option>Rohit Shah</option></select>
+          <select><option>All time</option><option>Today</option><option>This week</option><option>This month</option></select>
+        </div>
+
+        <div style="overflow-x:auto">
+        <table class="lead-table">
+          <thead>
+            <tr>
+              <th>Lead</th>
+              <th>Source</th>
+              <th>Stage</th>
+              <th>Assigned to</th>
+              <th>Next task</th>
+              <th>Cost spent</th>
+              <th>Created</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="lead-tbody">
+            <tr onclick="showScreen('detail')">
+              <td><div style="font-weight:500;font-size:13px">Dr. Priya Sharma</div><div style="font-size:11px;color:var(--color-text-tertiary)">Sharma Skin Clinic, Ahmedabad</div></td>
+              <td><span class="source-tag"><i class="ti ti-user-check" style="font-size:13px"></i> Field visit</span></td>
+              <td><span class="badge badge-demo">Demo</span></td>
+              <td><div style="display:flex;align-items:center;gap:6px"><div class="avatar-sm">AP</div><span style="font-size:12px">Arjun Patel</span></div></td>
+              <td><span style="font-size:12px;color:#854F0B"><i class="ti ti-calendar" style="font-size:12px"></i> Demo — Jun 2</span></td>
+              <td><span style="font-size:12px">₹4,200</span></td>
+              <td><span style="font-size:12px;color:var(--color-text-tertiary)">May 18</span></td>
+              <td><button class="btn" style="padding:4px 8px;font-size:11px" onclick="showScreen('detail');event.stopPropagation()"><i class="ti ti-arrow-right"></i></button></td>
+            </tr>
+            <tr onclick="showScreen('detail')">
+              <td><div style="font-weight:500;font-size:13px">Dr. Karan Mehta</div><div style="font-size:11px;color:var(--color-text-tertiary)">Mehta Dermatology, Surat</div></td>
+              <td><span class="source-tag"><i class="ti ti-brand-whatsapp" style="font-size:13px"></i> WhatsApp</span></td>
+              <td><span class="badge badge-nego">Negotiation</span></td>
+              <td><div style="display:flex;align-items:center;gap:6px"><div class="avatar-sm">SM</div><span style="font-size:12px">Sneha Mehta</span></div></td>
+              <td><span style="font-size:12px;color:var(--color-text-tertiary)"><i class="ti ti-phone" style="font-size:12px"></i> Follow-up call</span></td>
+              <td><span style="font-size:12px">₹6,800</span></td>
+              <td><span style="font-size:12px;color:var(--color-text-tertiary)">May 12</span></td>
+              <td><button class="btn" style="padding:4px 8px;font-size:11px"><i class="ti ti-arrow-right"></i></button></td>
+            </tr>
+            <tr onclick="showScreen('detail')">
+              <td><div style="font-weight:500;font-size:13px">Dr. Anita Desai</div><div style="font-size:11px;color:var(--color-text-tertiary)">Glow Skin Clinic, Baroda</div></td>
+              <td><span class="source-tag"><i class="ti ti-users" style="font-size:13px"></i> Referral</span></td>
+              <td><span class="badge badge-new">New</span></td>
+              <td><div style="display:flex;align-items:center;gap:6px"><div class="avatar-sm">RS</div><span style="font-size:12px">Rohit Shah</span></div></td>
+              <td><span style="font-size:12px;color:#A32D2D"><i class="ti ti-alert-triangle" style="font-size:12px"></i> Intro call overdue</span></td>
+              <td><span style="font-size:12px">₹0</span></td>
+              <td><span style="font-size:12px;color:var(--color-text-tertiary)">May 20</span></td>
+              <td><button class="btn" style="padding:4px 8px;font-size:11px"><i class="ti ti-arrow-right"></i></button></td>
+            </tr>
+            <tr onclick="showScreen('detail')">
+              <td><div style="font-weight:500;font-size:13px">Dr. Vikas Joshi</div><div style="font-size:11px;color:var(--color-text-tertiary)">Joshi Aesthetics, Rajkot</div></td>
+              <td><span class="source-tag"><i class="ti ti-phone" style="font-size:13px"></i> Cold call</span></td>
+              <td><span class="badge badge-won">Won</span></td>
+              <td><div style="display:flex;align-items:center;gap:6px"><div class="avatar-sm">AP</div><span style="font-size:12px">Arjun Patel</span></div></td>
+              <td><span style="font-size:12px;color:#3B6D11"><i class="ti ti-check" style="font-size:12px"></i> Quotation sent</span></td>
+              <td><span style="font-size:12px">₹9,500</span></td>
+              <td><span style="font-size:12px;color:var(--color-text-tertiary)">Apr 28</span></td>
+              <td><button class="btn" style="padding:4px 8px;font-size:11px"><i class="ti ti-arrow-right"></i></button></td>
+            </tr>
+            <tr onclick="showScreen('detail')">
+              <td><div style="font-weight:500;font-size:13px">Dr. Ritu Patel</div><div style="font-size:11px;color:var(--color-text-tertiary)">Patel Skin Centre, Gandhinagar</div></td>
+              <td><span class="source-tag"><i class="ti ti-world" style="font-size:13px"></i> Website</span></td>
+              <td><span class="badge badge-contact">Contacted</span></td>
+              <td><div style="display:flex;align-items:center;gap:6px"><div class="avatar-sm">SM</div><span style="font-size:12px">Sneha Mehta</span></div></td>
+              <td><span style="font-size:12px;color:var(--color-text-tertiary)"><i class="ti ti-calendar" style="font-size:12px"></i> Meeting — Jun 4</span></td>
+              <td><span style="font-size:12px">₹1,100</span></td>
+              <td><span style="font-size:12px;color:var(--color-text-tertiary)">May 15</span></td>
+              <td><button class="btn" style="padding:4px 8px;font-size:11px"><i class="ti ti-arrow-right"></i></button></td>
+            </tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN: DETAIL -->
+    <div id="screen-detail" class="screen">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="btn" onclick="showScreen('list')" style="padding:4px 8px"><i class="ti ti-arrow-left"></i></button>
+          <div>
+            <div class="topbar-title" style="font-size:14px">Dr. Priya Sharma</div>
+            <div style="font-size:11px;color:var(--color-text-tertiary)">Sharma Skin Clinic, Ahmedabad</div>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn" onclick="sendPrompt('How does the demo scheduling with aesthetic devices work?')"><i class="ti ti-device-desktop"></i> Schedule demo ↗</button>
+          <button class="btn" onclick="showScreen('task')"><i class="ti ti-plus"></i> Add task</button>
+          <button class="btn btn-primary" onclick="sendPrompt('How does lead conversion to quotation work in Unilog Derma?')"><i class="ti ti-check"></i> Convert to customer ↗</button>
+        </div>
+      </div>
+      <div class="content">
+        <div class="stage-track" style="margin-bottom:16px">
+          <div class="stage-step">
+            <div style="position:relative;width:100%;display:flex;justify-content:center">
+              <div class="stage-line done"></div>
+              <div class="stage-dot done"><i class="ti ti-check" style="font-size:12px"></i></div>
+            </div>
+            <div class="stage-label">New</div>
+          </div>
+          <div class="stage-step">
+            <div style="position:relative;width:100%;display:flex;justify-content:center">
+              <div class="stage-line done"></div>
+              <div class="stage-dot done"><i class="ti ti-check" style="font-size:12px"></i></div>
+            </div>
+            <div class="stage-label">Contacted</div>
+          </div>
+          <div class="stage-step current">
+            <div style="position:relative;width:100%;display:flex;justify-content:center">
+              <div class="stage-line"></div>
+              <div class="stage-dot current">3</div>
+            </div>
+            <div class="stage-label">Demo</div>
+          </div>
+          <div class="stage-step">
+            <div style="position:relative;width:100%;display:flex;justify-content:center">
+              <div class="stage-line"></div>
+              <div class="stage-dot">4</div>
+            </div>
+            <div class="stage-label">Negotiation</div>
+          </div>
+          <div class="stage-step">
+            <div style="position:relative;width:100%;display:flex;justify-content:center">
+              <div class="stage-line"></div>
+              <div class="stage-dot">5</div>
+            </div>
+            <div class="stage-label">Won</div>
+          </div>
+        </div>
+
+        <div class="detail-grid">
+          <div style="display:flex;flex-direction:column;gap:12px">
+
+            <div class="card">
+              <div class="card-title">Lead information <button class="btn" style="padding:2px 8px;font-size:11px"><i class="ti ti-edit"></i> Edit</button></div>
+              <div class="field-row"><span class="field-label">Doctor / clinic</span><span class="field-val">Dr. Priya Sharma, Sharma Skin Clinic</span></div>
+              <div class="field-row"><span class="field-label">Location</span><span class="field-val">Vastrapur, Ahmedabad</span></div>
+              <div class="field-row"><span class="field-label">Phone</span><span class="field-val">+91 98765 43210</span></div>
+              <div class="field-row"><span class="field-label">Product interest</span><span class="field-val">HydraFacial MD + HIFU</span></div>
+              <div class="field-row"><span class="field-label">Source</span><span class="field-val">Field visit — Arjun Patel</span></div>
+              <div class="field-row"><span class="field-label">Assigned to</span><span class="field-val">Arjun Patel</span></div>
+              <div class="field-row"><span class="field-label">Stage</span><span class="field-val"><span class="badge badge-demo">Demo</span></span></div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">
+                Tasks
+                <button class="btn" style="padding:2px 8px;font-size:11px" onclick="showScreen('task')"><i class="ti ti-plus"></i> Add task</button>
+              </div>
+              <div class="task-item">
+                <div class="task-check done"><i class="ti ti-check" style="font-size:11px"></i></div>
+                <div class="task-body">
+                  <div class="task-title">Initial phone call</div>
+                  <div class="task-meta">
+                    <span><i class="ti ti-user"></i> Arjun Patel</span>
+                    <span><i class="ti ti-clock"></i> 18 min</span>
+                    <span><i class="ti ti-calendar"></i> May 19</span>
+                    <span class="task-status ts-done">Done</span>
+                  </div>
+                </div>
+                <button class="btn" style="padding:2px 6px;font-size:11px" title="View call summary"><i class="ti ti-player-play"></i></button>
+              </div>
+              <div class="task-item">
+                <div class="task-check done"><i class="ti ti-check" style="font-size:11px"></i></div>
+                <div class="task-body">
+                  <div class="task-title">Clinic visit — product walkthrough</div>
+                  <div class="task-meta">
+                    <span><i class="ti ti-user"></i> Arjun Patel</span>
+                    <span><i class="ti ti-clock"></i> 45 min</span>
+                    <span><i class="ti ti-map-pin"></i> GPS logged</span>
+                    <span class="task-status ts-done">Done</span>
+                  </div>
+                </div>
+              </div>
+              <div class="task-item">
+                <div class="task-check" style="border-color:#534AB7;background:#EEEDFE;color:#534AB7"><i class="ti ti-device-desktop" style="font-size:10px"></i></div>
+                <div class="task-body">
+                  <div class="task-title">HydraFacial MD demo — machine to be taken</div>
+                  <div class="task-meta">
+                    <span><i class="ti ti-user"></i> Arjun Patel</span>
+                    <span><i class="ti ti-user"></i> Sneha Mehta (joint)</span>
+                    <span><i class="ti ti-calendar"></i> Jun 2, 11am</span>
+                    <span class="task-status ts-pending">Scheduled</span>
+                  </div>
+                </div>
+              </div>
+              <div class="task-item">
+                <div class="task-check"></div>
+                <div class="task-body">
+                  <div class="task-title">Send follow-up quotation</div>
+                  <div class="task-meta">
+                    <span><i class="ti ti-user"></i> Arjun Patel</span>
+                    <span><i class="ti ti-calendar"></i> Jun 5</span>
+                    <span class="task-status ts-pending">Pending</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Cost & time tracker</div>
+              <div class="cost-row"><span>Travel — Arjun Patel (May 19)</span><span style="font-weight:500">₹640</span></div>
+              <div class="cost-row"><span>Travel — Arjun Patel (May 21)</span><span style="font-weight:500">₹890</span></div>
+              <div class="cost-row"><span>Call time — 18 min</span><span style="font-weight:500">₹270</span></div>
+              <div class="cost-row"><span>Meeting time — 45 min</span><span style="font-weight:500">₹1,125</span></div>
+              <div class="cost-row" style="border-top:0.5px solid var(--color-border-secondary);padding-top:8px;margin-top:4px"><span style="font-weight:500">Total lead cost</span><span style="font-weight:500;color:#534AB7">₹2,925</span></div>
+              <div style="margin-top:10px"><button class="btn" style="font-size:12px" onclick="sendPrompt('How is lead cost calculated and reported in Unilog Derma?')">See full breakdown ↗</button></div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px">
+            <div class="card">
+              <div class="card-title">Incentives</div>
+              <div class="incentive-bar">
+                <div class="avatar-sm">AP</div>
+                <div style="flex:1">
+                  <div style="font-size:12px;font-weight:500">Arjun Patel</div>
+                  <div style="font-size:11px;color:var(--color-text-tertiary)">On conversion: ₹2,000</div>
+                </div>
+                <span class="badge" style="background:#EEEDFE;color:#534AB7;font-size:10px">Set</span>
+              </div>
+              <div class="incentive-bar">
+                <div class="avatar-sm">SM</div>
+                <div style="flex:1">
+                  <div style="font-size:12px;font-weight:500">Sneha Mehta</div>
+                  <div style="font-size:11px;color:var(--color-text-tertiary)">On conversion: ₹800</div>
+                </div>
+                <span class="badge" style="background:#EEEDFE;color:#534AB7;font-size:10px">Set</span>
+              </div>
+              <button class="btn" style="width:100%;justify-content:center;margin-top:8px;font-size:12px"><i class="ti ti-plus"></i> Add incentive</button>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Activity timeline</div>
+              <div class="timeline-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-action">Call recording uploaded + AI summary</div><div class="tl-time">May 19 · Arjun Patel</div></div></div>
+              <div class="timeline-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-action">Stage changed → Demo</div><div class="tl-time">May 21 · Admin</div></div></div>
+              <div class="timeline-item"><div class="tl-dot"></div><div class="tl-content"><div class="tl-action">Clinic visit logged · GPS captured</div><div class="tl-time">May 21 · Arjun Patel · 45 min</div></div></div>
+              <div class="timeline-item"><div class="tl-dot" style="background:#3B6D11"></div><div class="tl-content"><div class="tl-action">Demo scheduled with HydraFacial MD</div><div class="tl-time">May 22 · Arjun Patel</div></div></div>
+              <div class="timeline-item"><div class="tl-dot" style="background:#534AB7"></div><div class="tl-content"><div class="tl-action">Incentive assigned to Arjun Patel</div><div class="tl-time">May 22 · Admin</div></div></div>
+              <button class="btn" style="width:100%;justify-content:center;margin-top:8px;font-size:12px" onclick="sendPrompt('Show me the full activity log and call summary for Dr. Priya Sharma lead')">Full log ↗</button>
+            </div>
+
+            <div class="card">
+              <div class="card-title">Quick actions</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <button class="btn" style="font-size:12px;justify-content:center" onclick="sendPrompt('How do I send a WhatsApp message to a lead from Unilog Derma?')"><i class="ti ti-brand-whatsapp"></i> WhatsApp</button>
+                <button class="btn" style="font-size:12px;justify-content:center"><i class="ti ti-phone"></i> Log call</button>
+                <button class="btn" style="font-size:12px;justify-content:center" onclick="showScreen('task')"><i class="ti ti-checklist"></i> Add task</button>
+                <button class="btn" style="font-size:12px;justify-content:center" onclick="sendPrompt('How does the quotation module work in Unilog Derma?')"><i class="ti ti-file-invoice"></i> Quotation ↗</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN: ADD TASK -->
+    <div id="screen-task" class="screen">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="btn" onclick="showScreen('detail')" style="padding:4px 8px"><i class="ti ti-arrow-left"></i></button>
+          <div class="topbar-title" style="font-size:14px">Add task — Dr. Priya Sharma</div>
+        </div>
+      </div>
+      <div class="content">
+        <div class="card" style="max-width:600px">
+          <div class="card-title">Task details</div>
+          <div class="add-lead-form">
+            <div class="form-group full">
+              <label>Task title</label>
+              <input type="text" placeholder="e.g. Clinic visit, Follow-up call, Send quotation..." />
+            </div>
+            <div class="form-group">
+              <label>Task type</label>
+              <select>
+                <option>Field visit / meeting</option>
+                <option>Cold call</option>
+                <option>Demo (device required)</option>
+                <option>Email / WhatsApp</option>
+                <option>Quotation</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Due date & time</label>
+              <input type="datetime-local" />
+            </div>
+            <div class="form-group">
+              <label>Assign to (primary)</label>
+              <select>
+                <option>Arjun Patel</option>
+                <option>Sneha Mehta</option>
+                <option>Rohit Shah</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Add joint employee</label>
+              <select>
+                <option>None</option>
+                <option>Arjun Patel</option>
+                <option>Sneha Mehta</option>
+                <option>Rohit Shah</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Demo device (if applicable)</label>
+              <select>
+                <option>Not required</option>
+                <option>HydraFacial MD — Unit 1</option>
+                <option>HIFU Machine — Unit 1</option>
+                <option>Laser Hair Removal — Unit 2</option>
+                <option>CO2 Fractional Laser</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Notes / instructions</label>
+              <textarea rows="3" placeholder="Any specific instructions for the employee..."></textarea>
+            </div>
+            <div class="form-actions">
+              <button class="btn" onclick="showScreen('detail')">Cancel</button>
+              <button class="btn btn-primary" onclick="showScreen('detail')"><i class="ti ti-check"></i> Save task</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SCREEN: ADD LEAD -->
+    <div id="screen-add" class="screen">
+      <div class="topbar">
+        <div style="display:flex;align-items:center;gap:10px">
+          <button class="btn" onclick="showScreen('list')" style="padding:4px 8px"><i class="ti ti-arrow-left"></i></button>
+          <div class="topbar-title" style="font-size:14px">Add new lead</div>
+        </div>
+      </div>
+      <div class="content">
+        <div class="card" style="max-width:600px">
+          <div class="card-title">Lead information</div>
+          <div class="add-lead-form">
+            <div class="form-group">
+              <label>Doctor / contact name</label>
+              <input type="text" placeholder="Dr. First Last" />
+            </div>
+            <div class="form-group">
+              <label>Clinic / hospital name</label>
+              <input type="text" placeholder="Clinic name" />
+            </div>
+            <div class="form-group">
+              <label>Phone number</label>
+              <input type="tel" placeholder="+91 XXXXX XXXXX" />
+            </div>
+            <div class="form-group">
+              <label>City / area</label>
+              <input type="text" placeholder="City" />
+            </div>
+            <div class="form-group">
+              <label>Lead source</label>
+              <select>
+                <option>Field visit</option>
+                <option>WhatsApp</option>
+                <option>Referral</option>
+                <option>Website / form</option>
+                <option>Cold call</option>
+                <option>Exhibition / event</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Referred by (if referral)</label>
+              <input type="text" placeholder="Customer name or lead name" />
+            </div>
+            <div class="form-group">
+              <label>Product interest</label>
+              <select>
+                <option>HydraFacial MD</option>
+                <option>HIFU</option>
+                <option>CO2 Laser</option>
+                <option>Laser Hair Removal</option>
+                <option>Multiple products</option>
+                <option>Not specified</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Assign to</label>
+              <select>
+                <option>Arjun Patel</option>
+                <option>Sneha Mehta</option>
+                <option>Rohit Shah</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Initial stage</label>
+              <select>
+                <option>New</option>
+                <option>Contacted</option>
+              </select>
+            </div>
+            <div class="form-group full">
+              <label>Initial notes</label>
+              <textarea rows="3" placeholder="First impression, context, any key info..."></textarea>
+            </div>
+            <div class="form-actions">
+              <button class="btn" onclick="showScreen('list')">Cancel</button>
+              <button class="btn btn-primary" onclick="showScreen('detail')"><i class="ti ti-check"></i> Create lead &amp; assign task ↗</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('visible'));
+  document.getElementById('screen-'+id).classList.add('visible');
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(id==='list'||id==='add') document.querySelectorAll('.nav-item')[id==='add'?1:0].classList.add('active');
+}
+function filterStage(s){
+  document.querySelectorAll('.stage-pill').forEach(p=>p.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+}
+</script>
